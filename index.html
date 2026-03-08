@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClankerCards</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6fbf8;
+      --paper: #ffffff;
+      --paper-2: #eff7f3;
+      --ink: #0f2f23;
+      --muted: #56796a;
+      --line: #d8e8df;
+      --mint: #2f8f72;
+      --mint-deep: #1e6e56;
+      --mint-soft: #d8efe6;
+      --ok: #238f6f;
+      --warn: #d19028;
+      --bad: #c44d4d;
+      --radius: 16px;
+      --shadow: 0 18px 40px rgba(26, 68, 54, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Outfit", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 0 0, rgba(47, 143, 114, 0.12), transparent 35%),
+        radial-gradient(circle at 100% 0, rgba(47, 143, 114, 0.08), transparent 40%),
+        var(--bg);
+      min-height: 100vh;
+    }
+
+    .shell {
+      width: min(1220px, 95vw);
+      margin: 18px auto 28px;
+      display: grid;
+      gap: 14px;
+      grid-template-columns: 350px 1fr;
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .left {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+      position: sticky;
+      top: 10px;
+      height: fit-content;
+    }
+
+    .brand {
+      padding: 16px;
+      overflow: hidden;
+      position: relative;
+      background:
+        linear-gradient(145deg, rgba(47, 143, 114, 0.14), transparent 50%),
+        linear-gradient(0deg, #ffffff, #f8fdfa);
+    }
+
+    .brand::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 42% 58% 49% 51% / 39% 44% 56% 61%;
+      right: -90px;
+      top: -100px;
+      background: rgba(47, 143, 114, 0.12);
+    }
+
+    h1, h2 {
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    h1 {
+      font-size: 1.42rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .mono {
+      font-family: "IBM Plex Mono", monospace;
+      color: var(--mint-deep);
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .tracker-tools {
+      margin-top: 10px;
+      display: grid;
+      gap: 6px;
+    }
+    .tracker-title {
+      font-size: 0.77rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .tracker-grid {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 9px;
+      gap: 3px;
+      align-items: end;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      max-width: 100%;
+    }
+    .tracker-week {
+      display: grid;
+      grid-template-rows: repeat(7, 9px);
+      gap: 3px;
+    }
+    .tracker-cell {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      background: #e4efe9;
+      border: 1px solid rgba(30, 110, 86, 0.08);
+    }
+    .tracker-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .panel { padding: 14px; }
+    .action-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .action-btn {
+      background: #edf7f2;
+      color: var(--muted);
+    }
+    .action-btn.active {
+      background: linear-gradient(90deg, var(--mint), var(--mint-deep));
+      color: #fff;
+      border-color: var(--mint-deep);
+    }
+    .action-panel { display: none; }
+    .action-panel.active { display: block; }
+
+    .row { display: flex; gap: 8px; }
+    .row > * { flex: 1; }
+
+    input, textarea, button {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 10px 11px;
+      font: inherit;
+    }
+
+    textarea { min-height: 72px; resize: vertical; }
+
+    input:focus, textarea:focus {
+      outline: 3px solid rgba(47, 143, 114, 0.2);
+      border-color: var(--mint);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform .09s ease, filter .2s ease;
+    }
+    button:hover { transform: translateY(-1px); filter: brightness(1.02); }
+    button:disabled { opacity: .55; cursor: wait; transform: none; }
+
+    input[type="file"] {
+      padding: 7px;
+      background: var(--paper-2);
+      border: 1px dashed #bcded0;
+      color: var(--muted);
+    }
+    input[type="file"]::file-selector-button {
+      border: 1px solid var(--mint-deep);
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--mint), var(--mint-deep));
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      padding: 8px 12px;
+      margin-right: 10px;
+      cursor: pointer;
+      transition: transform .09s ease, filter .2s ease;
+    }
+    input[type="file"]::file-selector-button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+    input[type="file"]::-webkit-file-upload-button {
+      border: 1px solid var(--mint-deep);
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--mint), var(--mint-deep));
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      padding: 8px 12px;
+      margin-right: 10px;
+      cursor: pointer;
+      transition: transform .09s ease, filter .2s ease;
+    }
+    input[type="file"]::-webkit-file-upload-button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+
+    .btn-main {
+      color: #fff;
+      background: linear-gradient(90deg, var(--mint), var(--mint-deep));
+      border-color: var(--mint-deep);
+    }
+    .btn-sub { background: var(--paper-2); }
+    .btn-save { background: var(--mint-soft); border-color: #bcded0; color: #184d3c; }
+
+    .deck-list {
+      max-height: 170px;
+      overflow: auto;
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+      padding-right: 4px;
+    }
+
+    .deck {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px;
+      background: #fff;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .deck.active {
+      border-color: var(--mint);
+      background: linear-gradient(120deg, rgba(47, 143, 114, 0.18), rgba(47, 143, 114, 0.05));
+    }
+    .deck-menu {
+      position: relative;
+    }
+    .deck-kebab {
+      list-style: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+      opacity: 0.85;
+    }
+    .deck-kebab:hover {
+      background: rgba(47, 143, 114, 0.08);
+      color: var(--mint-deep);
+      opacity: 1;
+    }
+    .deck-kebab:focus-visible {
+      outline: 2px solid rgba(47, 143, 114, 0.28);
+      outline-offset: 1px;
+    }
+    .deck-kebab::-webkit-details-marker { display: none; }
+    .deck-menu-pop {
+      position: absolute;
+      top: 34px;
+      right: 0;
+      min-width: 120px;
+      z-index: 4;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      padding: 6px;
+      display: grid;
+      gap: 4px;
+    }
+    .deck-menu-item {
+      width: 100%;
+      text-align: left;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid #efc9c9;
+      background: #fff0f0;
+      color: #a54545;
+      font-size: .8rem;
+      line-height: 1.1;
+    }
+
+    .right { display: grid; gap: 12px; align-content: start; }
+    .workbench {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .mast {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 10px;
+      align-items: center;
+      background:
+        linear-gradient(180deg, #ffffff, #f7fcf9);
+    }
+
+    .mast-copy h3 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .mast-copy p { margin-top: 6px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      background: #fff;
+    }
+
+    .stat .k {
+      font-size: .72rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: .05em;
+    }
+
+    .stat .v {
+      font-family: "IBM Plex Mono", monospace;
+      color: var(--mint-deep);
+      font-weight: 600;
+      margin-top: 3px;
+      font-size: 1.05rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #fff, #f6fbf8);
+      border-top-left-radius: var(--radius);
+      border-top-right-radius: var(--radius);
+    }
+
+    .tab {
+      width: auto;
+      border-radius: 999px;
+      padding: 8px 14px;
+      background: #edf7f2;
+      color: var(--muted);
+    }
+    .tab.active {
+      background: linear-gradient(90deg, var(--mint), var(--mint-deep));
+      color: #fff;
+      border-color: var(--mint-deep);
+    }
+
+    .study-wrap { padding: 14px; }
+
+    .stage {
+      min-height: 330px;
+      display: grid;
+      place-items: center;
+      perspective: 1200px;
+      margin-top: 8px;
+    }
+
+    .flash {
+      width: min(760px, 95%);
+      min-height: 290px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform .5s ease;
+      cursor: pointer;
+    }
+    .flash.flip { transform: rotateY(180deg); }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(150deg, rgba(47, 143, 114, 0.14), transparent 42%),
+        #ffffff;
+      padding: 24px;
+      backface-visibility: hidden;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .face.back {
+      transform: rotateY(180deg);
+      background:
+        linear-gradient(150deg, rgba(30, 110, 86, 0.16), transparent 45%),
+        #f7fdfa;
+    }
+
+    .label {
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      font-size: .73rem;
+    }
+
+    .content {
+      font-size: clamp(1rem, 2.2vw, 1.55rem);
+      white-space: pre-wrap;
+      font-weight: 500;
+      line-height: 1.35;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      padding-right: 4px;
+    }
+
+    .rates {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .rates button {
+      display: grid;
+      gap: 2px;
+      justify-items: center;
+      align-content: center;
+      min-height: 56px;
+    }
+    .rate-main {
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.1;
+    }
+    .rate-eta {
+      font-size: 0.72rem;
+      opacity: 0.9;
+      line-height: 1.1;
+    }
+    .rates button:nth-child(1) { background: #fdebec; border-color: #f5c8cc; color: var(--bad); }
+    .rates button:nth-child(2) { background: #fff5e7; border-color: #f4dfba; color: var(--warn); }
+    .rates button:nth-child(3) { background: #ecfbf4; border-color: #cdeedf; color: #28765f; }
+    .rates button:nth-child(4) { background: #daf3e8; border-color: #bde4d3; color: #1d694f; }
+
+    .browse-wrap { padding: 14px; display: none; }
+    .stack {
+      display: grid;
+      gap: 8px;
+      max-height: 460px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      gap: 6px;
+      background: #fff;
+    }
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 8px;
+    }
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .item-edit {
+      width: auto;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      line-height: 1;
+      color: #1d694f;
+      background: #e9f7f1;
+      border-color: #bde4d3;
+    }
+    .item-del {
+      width: auto;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      line-height: 1;
+      color: var(--bad);
+      background: #fff0f0;
+      border-color: #efc9c9;
+    }
+    .undo-bar {
+      margin-bottom: 8px;
+      border: 1px solid #bcded0;
+      background: #edf7f2;
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: none;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+      font-size: .84rem;
+      color: #1d694f;
+    }
+    .undo-bar button {
+      width: auto;
+      padding: 6px 10px;
+      font-size: .78rem;
+      line-height: 1;
+    }
+
+    .meta {
+      font-size: .74rem;
+      font-family: "IBM Plex Mono", monospace;
+      color: var(--muted);
+    }
+
+    .status {
+      min-height: 1.1em;
+      color: var(--muted);
+      font-size: .86rem;
+      margin-top: 6px;
+    }
+    .goal-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 8px;
+    }
+    .goal-wrap input[type="number"] {
+      text-align: center;
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 600;
+      background: #f4fbf7;
+      border-color: #bcded0;
+      color: var(--mint-deep);
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+    .goal-wrap input[type="number"]::-webkit-inner-spin-button,
+    .goal-wrap input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+      margin: 0;
+      min-height: 30px;
+      background: linear-gradient(180deg, #e8f6ef, #d6ede3);
+      border-left: 1px solid #bcded0;
+      border-radius: 0 10px 10px 0;
+      cursor: pointer;
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      place-items: center;
+      background: rgba(15, 47, 35, 0.36);
+      padding: 20px;
+    }
+    .modal.open { display: grid; }
+    .modal-card {
+      width: min(480px, 94vw);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 22px 20px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(47, 143, 114, 0.22), transparent 34%),
+        radial-gradient(circle at 80% 25%, rgba(47, 143, 114, 0.18), transparent 36%),
+        linear-gradient(145deg, rgba(47, 143, 114, 0.16), transparent 60%),
+        #fff;
+      animation: popIn .24s ease-out;
+    }
+    .modal-card h3 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: .01em;
+      color: var(--mint-deep);
+    }
+    .modal-card.form {
+      text-align: left;
+    }
+    .modal-fields {
+      margin-top: 10px;
+      display: grid;
+      gap: 8px;
+    }
+    .modal-fields label {
+      font-size: .8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .modal-fields textarea {
+      min-height: 100px;
+    }
+    .modal-card.danger {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(196, 77, 77, 0.18), transparent 34%),
+        radial-gradient(circle at 80% 25%, rgba(196, 77, 77, 0.15), transparent 36%),
+        linear-gradient(145deg, rgba(196, 77, 77, 0.12), transparent 60%),
+        #fff;
+    }
+    .modal-card.danger h3 {
+      color: #a54545;
+    }
+    .modal-copy {
+      font-size: .96rem;
+      color: var(--ink);
+      line-height: 1.45;
+      margin-top: 10px;
+    }
+    .modal-actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(.94) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+      .left { position: static; }
+      .mast { grid-template-columns: 1fr; }
+      .workbench { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .rates { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="left">
+      <section class="card brand">
+        <h1>ClankerCards</h1>
+        <p>Study deck engine with scan-to-flashcard pipeline.</p>
+        <div class="tracker-tools">
+          <div class="tracker-grid" id="trackerGrid"></div>
+          <div class="tracker-legend">
+            <span id="trackerLegend">No activity yet</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card panel">
+        <h2>Study Guide Scanner</h2>
+        <p>Accepts images or PDF files, then creates editable candidate cards.</p>
+        <input id="scanFile" type="file" accept="image/*,.pdf,application/pdf" style="margin-top:8px;" />
+        <div class="row" style="margin-top:8px;">
+          <button class="btn-sub" id="runOcr">Scan</button>
+          <button class="btn-save" id="saveImport">Save Imported</button>
+        </div>
+        <div class="status" id="ocrStatus"></div>
+        <div class="stack" id="importList" style="margin-top:8px; max-height:240px;"></div>
+        <div class="goal-wrap">
+          <h2>Daily Card Goal</h2>
+          <div class="row">
+            <input id="dailyGoal" type="number" min="5" max="500" step="5" placeholder="Cards/day" />
+            <button class="btn-sub" id="saveGoal" type="button">Set Goal</button>
+          </div>
+          <div class="status" id="goalStatus"></div>
+        </div>
+      </section>
+    </aside>
+
+    <main class="right">
+      <section class="card mast">
+        <div class="mast-copy">
+          <h3>Focused repetition, cleaner memory curves.</h3>
+          <p>Flip cards, score your recall quality, and let interval scheduling decide what appears next.</p>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="k">Deck</div><div class="v" id="sDeck">-</div></div>
+          <div class="stat"><div class="k">Due</div><div class="v" id="sDue">0</div></div>
+          <div class="stat"><div class="k">Total</div><div class="v" id="sTotal">0</div></div>
+          <div class="stat"><div class="k">Streak</div><div class="v" id="sStreak">0</div></div>
+        </div>
+      </section>
+
+      <div class="workbench">
+        <section class="card">
+          <div class="tabs">
+            <button class="tab active" data-tab="study">Study</button>
+            <button class="tab" data-tab="browse">Browse</button>
+            <button class="tab" id="reviewMissedBtn" type="button">Review Missed</button>
+          </div>
+
+          <div class="study-wrap" id="studyView">
+            <div class="stage">
+              <div class="flash" id="studyCard">
+                <div class="face">
+                  <div class="label">Question</div>
+                  <div class="content" id="qText">No due cards. Add cards or import a scan.</div>
+                  <div class="label">Click to flip</div>
+                </div>
+                <div class="face back">
+                  <div class="label">Answer</div>
+                  <div class="content" id="aText">Answer will appear here.</div>
+                  <div class="label">Choose recall quality below</div>
+                </div>
+              </div>
+            </div>
+            <div class="rates">
+              <button data-grade="0"><span class="rate-main">Again</span><span class="rate-eta" data-eta="0">now</span></button>
+              <button data-grade="3"><span class="rate-main">Hard</span><span class="rate-eta" data-eta="3">-</span></button>
+              <button data-grade="4"><span class="rate-main">Good</span><span class="rate-eta" data-eta="4">-</span></button>
+              <button data-grade="5"><span class="rate-main">Easy</span><span class="rate-eta" data-eta="5">-</span></button>
+            </div>
+          </div>
+
+          <div class="browse-wrap" id="browseView">
+            <div class="undo-bar" id="undoBar">
+              <span id="undoText">Card deleted.</span>
+              <button id="undoDelete" class="btn-main" type="button">Undo</button>
+              <button id="undoDismiss" class="btn-sub" type="button">Dismiss</button>
+            </div>
+            <div class="stack" id="browseList"></div>
+          </div>
+        </section>
+
+        <section class="card panel">
+          <div class="action-switch">
+            <button id="showDeckPanel" class="action-btn active" type="button">Create Deck</button>
+            <button id="showCardPanel" class="action-btn" type="button">New Card</button>
+          </div>
+          <div id="deckActionPanel" class="action-panel active">
+            <h2>Decks</h2>
+            <div class="row">
+              <input id="deckName" placeholder="New deck name" />
+              <button class="btn-main" id="createDeck">Add</button>
+            </div>
+          </div>
+          <div id="cardActionPanel" class="action-panel">
+            <h2>Add Card</h2>
+            <textarea id="front" placeholder="Front prompt"></textarea>
+            <textarea id="back" placeholder="Back answer"></textarea>
+            <button class="btn-main" id="addCard" style="margin-top:8px;">Save Card</button>
+          </div>
+          <div class="deck-list" id="deckList"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal" id="goalModal" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+    <div class="modal-card">
+      <h3 id="goalModalTitle">Goal Crushed</h3>
+      <p class="modal-copy">You showed up and finished your daily target. Keep this momentum and lock in the memory gains.</p>
+      <div class="modal-actions">
+        <button id="goalStudyMissed" class="btn-main" type="button">Review Missed Cards</button>
+        <button id="goalClose" class="btn-sub" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal" id="missedDoneModal" role="dialog" aria-modal="true" aria-labelledby="missedDoneTitle">
+    <div class="modal-card">
+      <h3 id="missedDoneTitle">Missed Cards Mastered</h3>
+      <p class="modal-copy">You worked through the missed set and brought it under control. Strong recovery.</p>
+      <div class="modal-actions">
+        <button id="missedDoneBack" class="btn-main" type="button">Back To Daily Study</button>
+        <button id="missedDoneClose" class="btn-sub" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal" id="editCardModal" role="dialog" aria-modal="true" aria-labelledby="editCardTitle">
+    <div class="modal-card form">
+      <h3 id="editCardTitle">Edit Card</h3>
+      <p class="modal-copy">Update both sides before saving.</p>
+      <div class="modal-fields">
+        <label for="editFrontInput">Front</label>
+        <textarea id="editFrontInput" placeholder="Front prompt"></textarea>
+        <label for="editBackInput">Back</label>
+        <textarea id="editBackInput" placeholder="Back answer"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="editSaveBtn" class="btn-main" type="button">Save Changes</button>
+        <button id="editCancelBtn" class="btn-sub" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal" id="deleteCardModal" role="dialog" aria-modal="true" aria-labelledby="deleteCardTitle">
+    <div class="modal-card danger">
+      <h3 id="deleteCardTitle">Delete Card?</h3>
+      <p class="modal-copy" id="deleteCardText">This card will be removed from the deck.</p>
+      <div class="modal-actions">
+        <button id="deleteConfirmBtn" class="btn-main" type="button">Delete</button>
+        <button id="deleteCancelBtn" class="btn-sub" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      decks: [],
+      streak: 0,
+      deckId: null,
+      due: [],
+      cards: [],
+      currentId: null,
+      imported: [],
+      activity: {},
+      dailyGoal: 20,
+      reviewedToday: 0,
+      remainingToday: 0,
+      totalDue: 0,
+      struggle: [],
+      studyMode: "due",
+      lastDeleted: null,
+      pendingEditId: null,
+      pendingDeleteId: null
+    };
+    const MAX_PARSE_TEXT = 180000;
+    const TRACKER_PALETTE = ["#e4efe9", "#c6e3d6", "#8ac5ab", "#4ba07e", "#1e6e56"];
+
+    const el = {
+      deckName: document.getElementById("deckName"),
+      createDeck: document.getElementById("createDeck"),
+      deckList: document.getElementById("deckList"),
+      front: document.getElementById("front"),
+      back: document.getElementById("back"),
+      addCard: document.getElementById("addCard"),
+      scanFile: document.getElementById("scanFile"),
+      runOcr: document.getElementById("runOcr"),
+      saveImport: document.getElementById("saveImport"),
+      ocrStatus: document.getElementById("ocrStatus"),
+      dailyGoal: document.getElementById("dailyGoal"),
+      saveGoal: document.getElementById("saveGoal"),
+      goalStatus: document.getElementById("goalStatus"),
+      reviewMissedBtn: document.getElementById("reviewMissedBtn"),
+      goalModal: document.getElementById("goalModal"),
+      goalStudyMissed: document.getElementById("goalStudyMissed"),
+      goalClose: document.getElementById("goalClose"),
+      missedDoneModal: document.getElementById("missedDoneModal"),
+      missedDoneBack: document.getElementById("missedDoneBack"),
+      missedDoneClose: document.getElementById("missedDoneClose"),
+      editCardModal: document.getElementById("editCardModal"),
+      editFrontInput: document.getElementById("editFrontInput"),
+      editBackInput: document.getElementById("editBackInput"),
+      editSaveBtn: document.getElementById("editSaveBtn"),
+      editCancelBtn: document.getElementById("editCancelBtn"),
+      deleteCardModal: document.getElementById("deleteCardModal"),
+      deleteCardText: document.getElementById("deleteCardText"),
+      deleteConfirmBtn: document.getElementById("deleteConfirmBtn"),
+      deleteCancelBtn: document.getElementById("deleteCancelBtn"),
+      importList: document.getElementById("importList"),
+      sDeck: document.getElementById("sDeck"),
+      sDue: document.getElementById("sDue"),
+      sTotal: document.getElementById("sTotal"),
+      sStreak: document.getElementById("sStreak"),
+      studyCard: document.getElementById("studyCard"),
+      qText: document.getElementById("qText"),
+      aText: document.getElementById("aText"),
+      browseList: document.getElementById("browseList"),
+      undoBar: document.getElementById("undoBar"),
+      undoText: document.getElementById("undoText"),
+      undoDelete: document.getElementById("undoDelete"),
+      undoDismiss: document.getElementById("undoDismiss"),
+      trackerGrid: document.getElementById("trackerGrid"),
+      trackerLegend: document.getElementById("trackerLegend"),
+      showDeckPanel: document.getElementById("showDeckPanel"),
+      showCardPanel: document.getElementById("showCardPanel"),
+      deckActionPanel: document.getElementById("deckActionPanel"),
+      cardActionPanel: document.getElementById("cardActionPanel"),
+      tabs: Array.from(document.querySelectorAll(".tab[data-tab]")),
+      studyView: document.getElementById("studyView"),
+      browseView: document.getElementById("browseView")
+    };
+
+    async function api(path, options = {}) {
+      let res;
+      try {
+        res = await fetch(path, {
+          headers: { "Content-Type": "application/json" },
+          ...options
+        });
+      } catch {
+        throw new Error("Cannot reach backend at /api. Start python app.py and open http://127.0.0.1:8000");
+      }
+
+      const text = await res.text();
+      let data = {};
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        data = {};
+      }
+
+      if (!res.ok) {
+        const fromJson = data && data.error ? data.error : "";
+        const fromText = !fromJson && text ? text.slice(0, 120) : "";
+        const detail = fromJson || fromText || "Request failed";
+        throw new Error("HTTP " + res.status + ": " + detail);
+      }
+      return data;
+    }
+
+    async function refreshDecks() {
+      const data = await api("/api/decks");
+      state.decks = data.decks || [];
+      state.streak = data.streak || 0;
+      if (!state.deckId || !state.decks.some(d => d.id === state.deckId)) {
+        state.deckId = state.decks[0]?.id || null;
+      }
+    }
+
+    async function refreshActivity() {
+      const data = await api("/api/activity");
+      state.activity = data.activity || {};
+    }
+
+    async function refreshDeckData() {
+      if (!state.deckId) return;
+      const [dueData, cardsData] = await Promise.all([
+        api("/api/decks/" + state.deckId + "/due"),
+        api("/api/decks/" + state.deckId + "/cards")
+      ]);
+      state.due = dueData.cards || [];
+      state.totalDue = Number(dueData.total_due || 0);
+      state.dailyGoal = Number(dueData.daily_goal || state.dailyGoal || 20);
+      state.reviewedToday = Number(dueData.reviewed_today || 0);
+      state.remainingToday = Number(dueData.remaining_today || 0);
+      state.cards = cardsData.cards || [];
+      syncCurrentCard();
+    }
+
+    async function refreshStruggleData() {
+      if (!state.deckId) return;
+      const data = await api("/api/decks/" + state.deckId + "/struggle");
+      state.struggle = data.cards || [];
+      syncCurrentCard();
+    }
+
+    function activeQueue() {
+      return state.studyMode === "struggle" ? state.struggle : state.due;
+    }
+
+    function syncCurrentCard() {
+      const queue = activeQueue();
+      if (!queue.some(c => c.id === state.currentId)) {
+        state.currentId = queue[0]?.id || null;
+      }
+    }
+
+    async function refreshSettings() {
+      const settings = await api("/api/settings");
+      state.dailyGoal = Number(settings.daily_goal || 20);
+      state.reviewedToday = Number(settings.reviewed_today || 0);
+      state.remainingToday = Number(settings.remaining_today || 0);
+      el.dailyGoal.value = String(state.dailyGoal);
+    }
+
+    function currentDeck() {
+      return state.decks.find(d => d.id === state.deckId) || null;
+    }
+
+    function currentCard() {
+      return activeQueue().find(c => c.id === state.currentId) || null;
+    }
+
+    function esc(s = "") {
+      return s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    }
+
+    function escAttr(s = "") {
+      return esc(s).replaceAll('"', "&quot;");
+    }
+
+    function renderDecks() {
+      el.deckList.innerHTML = "";
+      for (const d of state.decks) {
+        const node = document.createElement("div");
+        node.className = "deck" + (d.id === state.deckId ? " active" : "");
+        node.innerHTML =
+          "<div><strong>" + esc(d.name) + "</strong><div class='meta'>" + d.total + " cards | " + d.due + " due</div></div>" +
+          "<details class='deck-menu'>" +
+            "<summary class='deck-kebab' aria-label='Deck options' title='Deck options'>&#8942;</summary>" +
+            "<div class='deck-menu-pop'>" +
+              "<button class='deck-menu-item deck-del' data-id='" + escAttr(d.id) + "' type='button'>Delete deck</button>" +
+            "</div>" +
+          "</details>";
+        node.onclick = async () => {
+          state.deckId = d.id;
+          state.studyMode = "due";
+          await refreshDeckData();
+          renderAll();
+        };
+        const menu = node.querySelector(".deck-menu");
+        menu.onclick = (e) => e.stopPropagation();
+        const del = node.querySelector(".deck-del");
+        del.onclick = async (e) => {
+          e.stopPropagation();
+          try {
+            await api("/api/decks/" + d.id, { method: "DELETE" });
+            if (state.deckId === d.id) state.deckId = null;
+            await refreshDecks();
+            await refreshDeckData();
+            renderAll();
+          } catch (err) {
+            el.ocrStatus.textContent = "Delete deck failed: " + (err.message || "unknown error");
+          }
+        };
+        el.deckList.appendChild(node);
+      }
+    }
+
+    function renderStats() {
+      const d = currentDeck();
+      el.sDeck.textContent = d ? d.name : "-";
+      el.sDue.textContent = String(state.due.length);
+      el.sTotal.textContent = String(d ? d.total : 0);
+      el.sStreak.textContent = String(state.streak);
+    }
+
+    function renderStudyCard() {
+      el.studyCard.classList.remove("flip");
+      const c = currentCard();
+      if (!c) {
+        if (state.studyMode === "struggle") {
+          el.qText.textContent = "No frequently missed cards yet. Keep reviewing to build a focus list.";
+        } else if (state.totalDue > 0 && state.remainingToday === 0) {
+          el.qText.textContent = "Daily goal reached. Come back tomorrow or switch to Missed Focus.";
+        } else {
+          el.qText.textContent = "No due cards. Add cards or import a scan.";
+        }
+        el.aText.textContent = "Answer will appear here.";
+        updateRateEstimates(null);
+        return;
+      }
+      el.qText.textContent = c.front;
+      el.aText.textContent = c.back;
+      updateRateEstimates(c);
+    }
+
+    function renderBrowse() {
+      if (state.lastDeleted && state.lastDeleted.deckId === state.deckId) {
+        el.undoBar.style.display = "grid";
+        el.undoText.textContent = "Deleted: " + state.lastDeleted.card.front;
+      } else {
+        el.undoBar.style.display = "none";
+      }
+      el.browseList.innerHTML = "";
+      if (!state.cards.length) {
+        el.browseList.innerHTML = "<p>No cards in this deck.</p>";
+        return;
+      }
+      for (const c of state.cards) {
+        const node = document.createElement("div");
+        node.className = "item";
+        node.innerHTML =
+          "<div class='item-head'>" +
+            "<strong>" + esc(c.front) + "</strong>" +
+            "<div class='item-actions'>" +
+              "<button class='item-edit' data-card-edit='" + escAttr(c.id) + "' type='button'>Edit</button>" +
+              "<button class='item-del' data-card-id='" + escAttr(c.id) + "' type='button'>Delete</button>" +
+            "</div>" +
+          "</div>" +
+          "<div>" + esc(c.back) + "</div>" +
+          "<div class='meta'>due: " + new Date(c.due).toLocaleString() + " | interval: " + c.interval + "d | ef: " + Number(c.ease_factor).toFixed(2) + "</div>";
+        el.browseList.appendChild(node);
+      }
+    }
+
+    function renderImport() {
+      el.importList.innerHTML = "";
+      for (let i = 0; i < state.imported.length; i++) {
+        const c = state.imported[i];
+        const node = document.createElement("div");
+        node.className = "item";
+        node.innerHTML =
+          "<input data-i='" + i + "' data-side='front' value=\"" + escAttr(c.front) + "\" />" +
+          "<textarea data-i='" + i + "' data-side='back'>" + esc(c.back) + "</textarea>";
+        el.importList.appendChild(node);
+      }
+      el.importList.querySelectorAll("input, textarea").forEach(input => {
+        input.addEventListener("input", (e) => {
+          const i = Number(e.target.dataset.i);
+          const side = e.target.dataset.side;
+          state.imported[i][side] = e.target.value;
+        });
+      });
+    }
+
+    function renderAll() {
+      renderDecks();
+      renderStats();
+      renderStudyCard();
+      renderBrowse();
+      renderImport();
+      renderTracker();
+      renderGoal();
+    }
+
+    function renderGoal() {
+      el.dailyGoal.value = String(state.dailyGoal);
+      el.goalStatus.textContent = state.reviewedToday + " / " + state.dailyGoal + " reviewed today (" + state.remainingToday + " left)";
+      el.reviewMissedBtn.classList.toggle("active", state.studyMode === "struggle");
+    }
+
+    function showGoalModal() {
+      el.goalModal.classList.add("open");
+    }
+
+    function hideGoalModal() {
+      el.goalModal.classList.remove("open");
+    }
+    function showMissedDoneModal() {
+      el.missedDoneModal.classList.add("open");
+    }
+    function hideMissedDoneModal() {
+      el.missedDoneModal.classList.remove("open");
+    }
+    function showEditCardModal(card) {
+      state.pendingEditId = card.id;
+      el.editFrontInput.value = card.front;
+      el.editBackInput.value = card.back;
+      el.editCardModal.classList.add("open");
+      el.editFrontInput.focus();
+    }
+    function hideEditCardModal() {
+      state.pendingEditId = null;
+      el.editCardModal.classList.remove("open");
+    }
+    function showDeleteCardModal(card) {
+      state.pendingDeleteId = card.id;
+      el.deleteCardText.textContent = "Delete \"" + card.front + "\"? You can still undo from the Browse menu.";
+      el.deleteCardModal.classList.add("open");
+    }
+    function hideDeleteCardModal() {
+      state.pendingDeleteId = null;
+      el.deleteCardModal.classList.remove("open");
+    }
+
+    async function setStudyMode(mode) {
+      if (mode === "struggle") {
+        state.studyMode = "struggle";
+        await refreshStruggleData();
+      } else {
+        state.studyMode = "due";
+        syncCurrentCard();
+      }
+      renderAll();
+    }
+
+    function setMainTab(key) {
+      el.tabs.forEach((t) => t.classList.toggle("active", t.dataset.tab === key));
+      el.studyView.style.display = key === "study" ? "" : "none";
+      el.browseView.style.display = key === "browse" ? "block" : "none";
+    }
+
+    function dateKeyLocal(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + day;
+    }
+
+    function renderTracker() {
+      const palette = TRACKER_PALETTE;
+      const today = new Date();
+      const days = [];
+      for (let i = 83; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const key = dateKeyLocal(d);
+        const count = Number(state.activity[key] || 0);
+        days.push({ key, count });
+      }
+      const max = Math.max(1, ...days.map(d => d.count));
+
+      el.trackerGrid.innerHTML = "";
+      for (let w = 0; w < 12; w++) {
+        const col = document.createElement("div");
+        col.className = "tracker-week";
+        for (let r = 0; r < 7; r++) {
+          const idx = w * 7 + r;
+          if (idx >= days.length) continue;
+          const entry = days[idx];
+          const ratio = entry.count / max;
+          let level = 0;
+          if (entry.count > 0 && ratio <= 0.25) level = 1;
+          else if (ratio <= 0.5) level = 2;
+          else if (ratio <= 0.8) level = 3;
+          else if (ratio > 0.8) level = 4;
+          const cell = document.createElement("div");
+          cell.className = "tracker-cell";
+          cell.style.background = palette[level];
+          cell.title = entry.key + ": " + entry.count + " reviews";
+          col.appendChild(cell);
+        }
+        el.trackerGrid.appendChild(col);
+      }
+      const total = days.reduce((sum, d) => sum + d.count, 0);
+      el.trackerLegend.textContent = total + " reviews / last 12 weeks";
+    }
+
+    function estimateDays(card, grade) {
+      if (!card) return null;
+      if (grade < 3) return 0;
+      const reps = Number(card.reps || 0);
+      const interval = Number(card.interval || 0);
+      const ef = Number(card.ease_factor || 2.5);
+      if (reps === 0) return 1;
+      if (reps === 1) return 3;
+      const hardPenalty = grade === 3 ? 0.82 : 1;
+      const easyBoost = grade === 5 ? 1.25 : 1;
+      return Math.max(1, Math.round(interval * ef * hardPenalty * easyBoost));
+    }
+
+    function formatEstimate(days) {
+      if (days === null) return "-";
+      if (days === 0) return "now";
+      if (days === 1) return "1 day";
+      if (days < 14) return days + " days";
+      const weeks = Math.round((days / 7) * 10) / 10;
+      if (weeks < 8) return weeks + " wk";
+      const months = Math.round((days / 30) * 10) / 10;
+      return months + " mo";
+    }
+
+    function updateRateEstimates(card) {
+      document.querySelectorAll(".rate-eta").forEach((node) => {
+        const grade = Number(node.dataset.eta);
+        const days = estimateDays(card, grade);
+        node.textContent = formatEstimate(days);
+      });
+    }
+
+    async function scanWithBackend(file) {
+      const formData = new FormData();
+      formData.append("file", file, file.name || "upload");
+      const res = await fetch("/api/scan-file", { method: "POST", body: formData });
+      const text = await res.text();
+      let data = {};
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        data = {};
+      }
+      if (!res.ok) {
+        const msg = data.error || text || ("HTTP " + res.status);
+        throw new Error(msg);
+      }
+      return data;
+    }
+
+    async function addCard(front, back) {
+      await api("/api/cards", {
+        method: "POST",
+        body: JSON.stringify({ deck_id: state.deckId, front, back })
+      });
+      await refreshDecks();
+      await refreshDeckData();
+      renderAll();
+    }
+
+    function bindEvents() {
+      const setActionPanel = (mode) => {
+        const deckMode = mode === "deck";
+        el.showDeckPanel.classList.toggle("active", deckMode);
+        el.showCardPanel.classList.toggle("active", !deckMode);
+        el.deckActionPanel.classList.toggle("active", deckMode);
+        el.cardActionPanel.classList.toggle("active", !deckMode);
+      };
+      el.showDeckPanel.onclick = () => setActionPanel("deck");
+      el.showCardPanel.onclick = () => setActionPanel("card");
+
+      el.createDeck.onclick = async () => {
+        try {
+          const name = el.deckName.value.trim();
+          if (!name) return;
+          await api("/api/decks", { method: "POST", body: JSON.stringify({ name }) });
+          el.deckName.value = "";
+          await refreshDecks();
+          state.deckId = state.decks[state.decks.length - 1]?.id || state.deckId;
+          await refreshDeckData();
+          renderAll();
+          setActionPanel("card");
+        } catch (err) {
+          el.ocrStatus.textContent = "Create deck failed: " + (err.message || "unknown error");
+        }
+      };
+
+      el.addCard.onclick = async () => {
+        try {
+          const front = el.front.value.trim();
+          const back = el.back.value.trim();
+          if (!front || !back || !state.deckId) return;
+          await addCard(front, back);
+          el.front.value = "";
+          el.back.value = "";
+        } catch (err) {
+          el.ocrStatus.textContent = "Save card failed: " + (err.message || "unknown error");
+        }
+      };
+
+      el.browseList.onclick = async (e) => {
+        const editBtn = e.target.closest("[data-card-edit]");
+        if (editBtn) {
+          if (!state.deckId) return;
+          const cardId = editBtn.dataset.cardEdit;
+          const card = state.cards.find((c) => c.id === cardId);
+          if (!card) return;
+          showEditCardModal(card);
+          return;
+        }
+
+        const btn = e.target.closest(".item-del");
+        if (!btn) return;
+        if (!state.deckId) return;
+        const cardId = btn.dataset.cardId;
+        if (!cardId) return;
+        const card = state.cards.find((c) => c.id === cardId);
+        if (!card) return;
+        showDeleteCardModal(card);
+      };
+
+      el.undoDelete.onclick = async () => {
+        const entry = state.lastDeleted;
+        if (!entry || entry.deckId !== state.deckId) return;
+        try {
+          await api("/api/decks/" + state.deckId + "/cards/restore", {
+            method: "POST",
+            body: JSON.stringify({ card: entry.card })
+          });
+          state.lastDeleted = null;
+          await refreshDecks();
+          await refreshDeckData();
+          if (state.studyMode === "struggle") {
+            await refreshStruggleData();
+          }
+          renderAll();
+        } catch (err) {
+          el.goalStatus.textContent = "Undo failed: " + (err.message || "unknown error");
+        }
+      };
+      el.undoDismiss.onclick = () => {
+        state.lastDeleted = null;
+        renderBrowse();
+      };
+
+      el.studyCard.onclick = () => {
+        if (!currentCard()) return;
+        el.studyCard.classList.toggle("flip");
+      };
+
+      document.querySelectorAll(".rates button").forEach(btn => {
+        btn.onclick = async () => {
+          try {
+            const c = currentCard();
+            if (!c || !state.deckId) return;
+            const review = await api("/api/review", {
+              method: "POST",
+              body: JSON.stringify({
+                deck_id: state.deckId,
+                card_id: c.id,
+                grade: Number(btn.dataset.grade)
+              })
+            });
+            await refreshDecks();
+            await refreshActivity();
+            await refreshDeckData();
+            if (state.studyMode === "struggle") {
+              await refreshStruggleData();
+            }
+            renderAll();
+            if (review.goal_reached) {
+              showGoalModal();
+            }
+            if (state.studyMode === "struggle" && state.struggle.length === 0) {
+              showMissedDoneModal();
+            }
+          } catch (err) {
+            el.ocrStatus.textContent = "Review update failed: " + (err.message || "unknown error");
+          }
+        };
+      });
+
+      el.goalClose.onclick = () => hideGoalModal();
+      el.goalStudyMissed.onclick = async () => {
+        hideGoalModal();
+        try {
+          setMainTab("study");
+          await setStudyMode("struggle");
+          if (!currentCard()) {
+            el.goalStatus.textContent = "No missed cards to review right now. Keep studying and missed cards will show up here.";
+          }
+        } catch (err) {
+          el.goalStatus.textContent = "Failed to load missed cards: " + (err.message || "unknown error");
+        }
+      };
+      el.goalModal.onclick = (e) => {
+        if (e.target === el.goalModal) hideGoalModal();
+      };
+      el.missedDoneClose.onclick = () => hideMissedDoneModal();
+      el.missedDoneBack.onclick = async () => {
+        hideMissedDoneModal();
+        await setStudyMode("due");
+      };
+      el.missedDoneModal.onclick = (e) => {
+        if (e.target === el.missedDoneModal) hideMissedDoneModal();
+      };
+      el.editCancelBtn.onclick = () => hideEditCardModal();
+      el.editSaveBtn.onclick = async () => {
+        const cardId = state.pendingEditId;
+        if (!cardId || !state.deckId) return;
+        const frontTrim = el.editFrontInput.value.trim();
+        const backTrim = el.editBackInput.value.trim();
+        if (!frontTrim || !backTrim) {
+          el.goalStatus.textContent = "Card edit cancelled: front and back cannot be empty.";
+          return;
+        }
+        try {
+          await api("/api/decks/" + state.deckId + "/cards/" + cardId, {
+            method: "PUT",
+            body: JSON.stringify({ front: frontTrim, back: backTrim })
+          });
+          hideEditCardModal();
+          await refreshDecks();
+          await refreshDeckData();
+          if (state.studyMode === "struggle") {
+            await refreshStruggleData();
+          }
+          renderAll();
+        } catch (err) {
+          el.goalStatus.textContent = "Edit card failed: " + (err.message || "unknown error");
+        }
+      };
+      el.editCardModal.onclick = (e) => {
+        if (e.target === el.editCardModal) hideEditCardModal();
+      };
+      el.deleteCancelBtn.onclick = () => hideDeleteCardModal();
+      el.deleteConfirmBtn.onclick = async () => {
+        const cardId = state.pendingDeleteId;
+        if (!cardId || !state.deckId) return;
+        try {
+          const resp = await api("/api/decks/" + state.deckId + "/cards/" + cardId, { method: "DELETE" });
+          if (resp && resp.card) {
+            state.lastDeleted = { deckId: state.deckId, card: resp.card };
+          }
+          hideDeleteCardModal();
+          await refreshDecks();
+          await refreshDeckData();
+          if (state.studyMode === "struggle") {
+            await refreshStruggleData();
+          }
+          renderAll();
+        } catch (err) {
+          el.ocrStatus.textContent = "Delete card failed: " + (err.message || "unknown error");
+        }
+      };
+      el.deleteCardModal.onclick = (e) => {
+        if (e.target === el.deleteCardModal) hideDeleteCardModal();
+      };
+
+      el.reviewMissedBtn.onclick = async () => {
+        try {
+          setMainTab("study");
+          await setStudyMode("struggle");
+          if (!currentCard()) {
+            el.goalStatus.textContent = "No missed cards to review right now. Keep studying and missed cards will show up here.";
+          }
+        } catch (err) {
+          el.goalStatus.textContent = "Failed to load missed cards: " + (err.message || "unknown error");
+        }
+      };
+
+      el.runOcr.onclick = async () => {
+        const file = el.scanFile.files[0];
+        if (!file) {
+          el.ocrStatus.textContent = "Select an image or PDF first.";
+          return;
+        }
+        el.runOcr.disabled = true;
+        state.imported = [];
+        renderImport();
+        el.ocrStatus.textContent = "AI scanning file...";
+
+        try {
+          const result = await scanWithBackend(file);
+          const text = (result.text || "").trim();
+          const trimmed = text.trim();
+          if (!trimmed) {
+            state.imported = [];
+            renderImport();
+            const warnings = Array.isArray(result.warnings) && result.warnings.length
+              ? " " + result.warnings.join(" ")
+              : "";
+            el.ocrStatus.textContent = "Scan complete, but no readable text was detected." + warnings;
+            return;
+          }
+          const payloadText = trimmed.length > MAX_PARSE_TEXT ? trimmed.slice(0, MAX_PARSE_TEXT) : trimmed;
+          state.imported = (result.candidates || []).slice(0, 150);
+          if (!state.imported.length) {
+            const parsed = await api("/api/parse-scan", {
+              method: "POST",
+              body: JSON.stringify({ text: payloadText })
+            });
+            state.imported = parsed.candidates || [];
+          }
+          const method = result.method ? " (" + result.method + ")" : "";
+          const warnings = Array.isArray(result.warnings) && result.warnings.length
+            ? " Warnings: " + result.warnings.join(" ")
+            : "";
+          el.ocrStatus.textContent = "Scan complete" + method + ". " + state.imported.length + " candidate cards." + warnings;
+          renderImport();
+        } catch (err) {
+          const m = err && err.message ? err.message : "unknown error";
+          el.ocrStatus.textContent = "AI scan failed: " + m;
+        } finally {
+          el.runOcr.disabled = false;
+        }
+      };
+
+      el.saveImport.onclick = async () => {
+        if (!state.deckId) return;
+        const cards = state.imported
+          .map(c => ({ front: c.front.trim(), back: c.back.trim() }))
+          .filter(c => c.front && c.back);
+        if (!cards.length) {
+          el.ocrStatus.textContent = "No valid imported cards.";
+          return;
+        }
+        await api("/api/cards/batch", {
+          method: "POST",
+          body: JSON.stringify({ deck_id: state.deckId, cards })
+        });
+        state.imported = [];
+        el.ocrStatus.textContent = "Saved " + cards.length + " imported cards.";
+        await refreshDecks();
+        await refreshActivity();
+        await refreshDeckData();
+        renderAll();
+      };
+
+      el.saveGoal.onclick = async () => {
+        try {
+          const next = Number(el.dailyGoal.value);
+          if (!Number.isFinite(next)) return;
+          await api("/api/settings", {
+            method: "PUT",
+            body: JSON.stringify({ daily_goal: next })
+          });
+          await refreshDeckData();
+          renderAll();
+        } catch (err) {
+          el.goalStatus.textContent = "Update goal failed: " + (err.message || "unknown error");
+        }
+      };
+
+
+      el.tabs.forEach(tab => {
+        tab.onclick = () => {
+          const key = tab.dataset.tab;
+          setMainTab(key);
+          if (key === "study") {
+            setStudyMode("due");
+          }
+        };
+      });
+    }
+
+    async function bootstrap() {
+      await refreshDecks();
+      await refreshActivity();
+      await refreshSettings();
+      await refreshDeckData();
+      renderAll();
+    }
+
+    bindEvents();
+    bootstrap().catch((err) => {
+      const localFile = location.protocol === "file:";
+      if (localFile) {
+        el.ocrStatus.textContent = "Opened as file://. Run python app.py and open http://127.0.0.1:8000";
+      } else {
+        el.ocrStatus.textContent = "Backend error: " + err.message + ". Start python app.py";
+      }
+    });
+  </script>
+</body>
+</html>
